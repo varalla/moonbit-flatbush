@@ -70,3 +70,14 @@
 - 算法骨架（细节以 reference/index.js 为准）：输入 bbox 平铺数组 → 计算 box 中心的 **16-bit Hilbert 曲线值** → 按 Hilbert 值排序 → 自底向上按 nodeSize（默认 16）打包成层 → 每层扁平数组存 boxes/children/levelBounds → query 用 DFS 遍历各层
 - 上游实现细节：所有层复用同一 `_boxes`/`_indices` 数组（`_levelBounds` 记每层起始偏移）；JS 按 n<65536 选 Uint16/Uint32——MoonBit 统一用 `FixedArray[Int]` 存索引即可（语义一致）
 - 移植策略（沿用 supercluster 手法）：先跑通核心 add/finish/query → 移植上游测试期望值对拍 → 数值语义（Hilbert 编码、量化）逐位对齐 → 再考虑扩展 API
+
+## Demo 讲解标准素材（收录于 2026-12-21，讲解/申报书可直接复用）
+
+**「附近门店」业务示例**——一次页面打开用满三个 API，作为"这套库有什么用"的标准答案：
+
+- 数据入库：每家门店 = 其配送范围的**矩形**（非点），`[minX,minY,maxX,maxY]`，全量 `add` 后 `finish()` 一次，后续只读
+- `neighbors(用户坐标, 3)` → 首页「离我最近 3 家门店」（瑞幸/美团开屏推荐）；R-tree 从最近分组探起，找够即短路
+- `search(手机视野bbox)` → 地图拖到哪加载哪（高德/百度拖动不卡的关键）；38,000 矩形每次只探几百个分组框
+- `collides(骑手坐标)` → 电子围栏/智能派单：位置更新只问布尔"是否进入某配送圈"，命中即 `return true` 比 search 更快
+- 前端类比：`search` 是 `document.elementsFromPoint` 的批量矩形版；无索引 = `Array.filter` 全量遍历 O(n)，有索引 = B+ 树走分支 O(log n)
+- 一句话定位：**凡"海量有范围的地理对象 + 频繁按位置查询"（门店检索、电子围栏、打车热区、物流分区、地图渲染裁剪）都是这套索引；bbox 相交 = 两个矩形有重叠区域（贴边也算），判定仅需 4 个比较**
