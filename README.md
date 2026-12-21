@@ -11,7 +11,28 @@ mooncakes.io 暂无同类实现（2026-12 实查）。
 
 - ✅ 核心算法移植完成（add / finish / search / collides / neighbors）
 - ✅ 与上游 JS 实现逐位对拍通过（200 随机 box + 10 组查询，mulberry32(42) 种子）
+- ✅ 可运行演示：控制台 demo（examples/demo）+ 浏览器可视化 demo（web-demo）
 - 🚧 待办：序列化格式（upstream `from`）、`trim()`、性能基准、mooncakes 发布
+
+## 演示
+
+控制台 demo（确定性合成 5000 个矩形，演示 search / collides / filter / neighbors）：
+
+```
+moon run examples/demo --target js
+```
+
+浏览器可视化 demo（Leaflet 地图 + 38000 合成矩形，索引与查询全部走 MoonBit
+JS 后端产物）：
+
+```
+moon build --target js web-demo/mbapi
+node web-demo/tools/add_attribution.cjs   # 重建后补产物许可头（幂等）
+node web-demo/tools/serve.cjs             # http://localhost:8787
+```
+
+交互：Shift + 拖拽画查询框执行 bbox 相交查询（`search` + `collides`），
+下拉切到 K 近邻模式后单击取最近 5 个矩形（`neighbors`）。
 
 ## 验证
 
@@ -24,3 +45,5 @@ node reference/gen_parity.mjs   # 用上游实现重新生成对拍期望值
 
 自有代码 BSD-2-Clause；上游 mourner/flatbush 为 ISC，其声明逐字保留于
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（分发时须随附）。
+`web-demo/mbapi.js` 产物内联了 moonbitlang/core（Apache-2.0）编译代码，
+对应声明见同文件 §2，产物头部带 attribution 注释。

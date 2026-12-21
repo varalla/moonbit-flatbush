@@ -1,0 +1,7 @@
+import {
+  "varalla/flatbush/src" @fb,
+}
+
+options(
+  "is-main": true,
+)
