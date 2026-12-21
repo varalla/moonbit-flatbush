@@ -1,0 +1,9 @@
+{
+  "name": "moonbit-flatbush",
+  "private": true,
+  "type": "module",
+  "description": "Dev tooling only: parity fixture generation against the upstream mourner/flatbush JS implementation.",
+  "scripts": {
+    "parity": "node reference/gen_parity.mjs"
+  }
+}

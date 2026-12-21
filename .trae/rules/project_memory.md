@@ -1,0 +1,72 @@
+# 项目记忆：moonbit-flatbush（Trae 项目规则 / Project Memory）
+
+> 本文件随仓库同步。换设备后 `git pull` 即可恢复 Trae 全部上下文。
+> 本项目从姊妹项目 moonbit-supercluster（已完成发布 v0.1.4）孵化，方法论与合规框架整体继承。
+
+## 项目概述
+
+- **定位**：纯 MoonBit 移植 [mourner/flatbush](https://github.com/mourner/flatbush)——JS 生态最快的**静态打包 Hilbert R-tree** 空间索引（bbox 相交查询）。mooncakes.io 已实查 0 同类实现（2026-12-21 检索：flatbush / earcut / turf 均空缺；date/color/markdown/qrcode/csv/diff 已饱和勿做）
+- **与姊妹项目关系**：`C:\Users\Admin\Desktop\前端项目\moonbit-supercluster`（supercluster+kdbush 移植，✅ 已发布）——同为 mourner 作品，计划形成「mourner 家族移植系列」（下一步候选：earcut、turf 子集）。supercluster 的 kdbush 是 KD 树（点查询），flatbush 是 R 树（任意矩形 bbox 相交），语义互补不重复
+- **模块名**：`varalla/flatbush`（mooncakes 强制包名前缀=登录用户名 varalla，跟随 GitHub OAuth 且不可改名——supercluster 项目踩过）
+- **License**：自有代码 BSD-2-Clause + 上游 **ISC**（mourner/flatbush，© Vladimir Agafonkin）
+- **仓库**：gitee origin 主仓库 + GitHub 镜像 remote 名 `github`（待用户建仓后 `git remote add`）
+- **状态**：🚧 立项（2026-12-21）且**核心移植已完成**：add/finish/search/collides/neighbors + Hilbert 表 + 双 radix 排序全部就位，`moon test --target js` **7/7 全绿**，其中 parity 测试与上游 JS 实现逐位一致（200 随机 box + 10 查询 + collides + neighbors，mulberry32(42) 种子，fixture 由 reference/gen_parity.mjs 生成）。待办：序列化格式（upstream `from`）、trim()、性能基准、README 完善、mooncakes 发布。**勿声称已完成**
+
+## 从 supercluster 继承的血泪教训（必读，勿重蹈）
+
+### 许可合规（supercluster 被审核驳回两次的坑）
+
+- 上游 ISC 要求**版权+许可声明随所有副本保留**。**从第一笔提交就做齐**，不要等打回再补：
+  1. `THIRD_PARTY_NOTICES.md`：上游 ISC 全文**逐字**（从 `https://api.github.com/repos/mourner/flatbush/license` 取，PowerShell 解 base64 前先 `.Replace("`n","")`；raw 路径 404 时 main/master 换着试）+ 衍生文件映射
+  2. 衍生源文件（src/*.mbt）头部**内嵌** ISC 声明（含 AS IS 免责段——supercluster 曾漏被自查补齐）
+  3. `LICENSE` 尾部第三方指引；README 许可节写明「自有 BSD-2-Clause + 上游 ISC」
+- 若将来发布**打包产物**（浏览器绑定 js 等）：产物内联 moonbitlang/core（Apache-2.0）编译代码，须补 Apache-2.0 全文 + 上游 NOTICE（IDEA 归属 + fdlibm/v8/Go/musl/Arm/FreeBSD/zlib），产物头部加 attribution 注释；重建会覆盖 → 用幂等后处理脚本固化（参考 supercluster 的 web-demo/tools/add_attribution.js）
+- **审核 = 静态审查**（只读申报书+源码，不执行代码）：声明必须真落库（逐字全文）；**文档口径全局一致**——状态行/安装节/版本号/品牌名一处自相矛盾都会被打回（supercluster 发版后忘删「尚未发布」备注、ARCHITECTURE 旧版本号都返工过）
+
+### MoonBit 语法坑（亲测，工具链 moon 0.1.20261207+）
+
+- `#|` 行字符串**不能缩进在括号内** → 顶层 `const X : String = #|...`（列 0 顶格）
+- 插值 `\(...)` 弃用 → `\{expr}`；浮点字面量必须带点（`1.0e-12`）
+- 错误类型：`pub(all) suberror XxxError { XxxError(String) }` + `#derive(Debug)`；catch 里标注 `Result[_, XxxError]` 才能取错误；`Result` 无 `is_err()` → match 判断
+- `try Ok(f()) catch { e => Err(e) }`（`try?` / `f!()` 已移除）；`!Err` 标注有弃用警告可先容忍
+- 结构体跨包不能字面量 → 工厂函数；`mut` 写字段前；`Map([])` 弃用 `Map::new()`
+- **续行不能以二元运算符开头** → 运算符放上一行行尾
+- `@math` 无 log/sqrt → `@math.ln`、内置 `.sqrt()`；`#derive(Debug)` 打印不含负载 → 断言里加 println
+- 测试是黑盒：fixture/内部函数需 pub 或放 `*_test.mbt`；未限定名可用（警告可忽略）
+- moon.pkg DSL：import 项逗号分隔；moon.mod 为 TOML 且**不支持 `#` 注释**
+- 数值编码对拍模式（supercluster 验证过）：JS 侧独立脚本生成期望值 + 容差断言，勿手算；`encode(c)=((c-0.5)*2^30).to_int()` 式量化要 JS/MoonBit 双侧一致
+
+### MoonBit 语法坑（flatbush 立项首日新增，亲测编译报错）
+
+- 泛型函数：`fn[T] name(...)`，**不是** `fn name[T](...)`（后者直接 parse error）
+- `&` 与 `==`/`!=` 混用必须加括号：`(x & 1) == 1`——ambiguous_precedence 在新工具链是 **Error** 不是警告
+- **默认参数表达式看不到顶层 `let`**（报 unbound）→ 用内联字面量（如 `= 1.0 / 0.0`）；顶层大写 `let` 名直接报错，必须 `const`
+- **黑盒测试看不到主包私有绑定**——连顶层 `let` 也看不到 → fixture 值必须 `pub let`
+- `!Err` 风格函数体里用 `raise X(...)`，**不用** `return Err(...)`（后者报 unresolved type variable）；错误传播直接调用即可，无 `?` 后缀
+- `loop { ... break }` 已弃用且 break 报错（函数式 loop 要求绑定状态）→ 命令式循环用 `while true { ... break }`
+- `try { expr } catch { E(m) => ... }`：catch 分支返回类型必须与 body 一致 → 用泛型 diverging helper `fn[T] fail(m) -> T raise TestError` 统一
+- test 文件里自定义 `#derive(Debug) suberror TestError { TestError(String) }` 即可在 test 块中 raise（TestError 不是内置）
+- `raise` 表达式可作为任意类型的 diverging 值使用
+- JS 的 `k >>> 24` 位提取在 MoonBit 用 `(k >> 24) & mask` 等价（算术移位被掩码抵消）；JS `| 0` 截断 → `.to_int()`
+
+### 构建 / 环境
+
+- moon 全路径：`& "$env:USERPROFILE\.moon\bin\moon.exe" <cmd>`，**必须 cd 到项目目录**；本机无 C 编译器 → 统一 JS 后端（node v16 可用）
+- 测试：`moon test --target js`；stderr 有 INFO 噪音 → `Select-String "Total tests|ASSERT FAIL"` 过滤
+- 产物路径：`_build\js\release\build\...`（debug 是默认，须 `--release`）
+- **Shell 沙箱拦截项目目录写操作** → git/moon/复制等命令需 `dangerouslyDisableSandbox: true`
+- PowerShell：不支持 heredoc；git commit 多行用多个 `-m`；**勿用 Set-Content 改配置文件**（BOM 会毒死 moon.mod 解析）
+- mooncakes 发布：moon.mod 必须加 `preferred_target = "js"`；**每次发版 bump 四处版本并重建 release 产物**（supercluster 0.1.3 曾因未重建导致包内版本滞后）；`moon login/register` 用 GitHub 账号
+
+### 约定
+
+- commit：正式功能用描述性英文标题（如 `feat: port flatbush static R-tree`）；模糊备注用 `chore: misc config`（用户要求看不出内容时）
+- git push：**默认只推 gitee**（`git push origin master`）；GitHub 镜像按用户指示推（连接不稳，失败重试一次）
+- 对拍铁律：期望值一律来自**原版 JS 实跑输出**（node 跑上游 test.js 或独立脚本），绝不手算
+
+## flatbush 移植上手必读
+
+- `reference/` 存上游 `index.js` / `LICENSE.md` / `test.js`（ISC，随仓库分发须保留声明文件）
+- 算法骨架（细节以 reference/index.js 为准）：输入 bbox 平铺数组 → 计算 box 中心的 **16-bit Hilbert 曲线值** → 按 Hilbert 值排序 → 自底向上按 nodeSize（默认 16）打包成层 → 每层扁平数组存 boxes/children/levelBounds → query 用 DFS 遍历各层
+- 上游实现细节：所有层复用同一 `_boxes`/`_indices` 数组（`_levelBounds` 记每层起始偏移）；JS 按 n<65536 选 Uint16/Uint32——MoonBit 统一用 `FixedArray[Int]` 存索引即可（语义一致）
+- 移植策略（沿用 supercluster 手法）：先跑通核心 add/finish/query → 移植上游测试期望值对拍 → 数值语义（Hilbert 编码、量化）逐位对齐 → 再考虑扩展 API
