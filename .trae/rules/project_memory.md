@@ -9,7 +9,7 @@
 - **与姊妹项目关系**：`C:\Users\Admin\Desktop\前端项目\moonbit-supercluster`（supercluster+kdbush 移植，✅ 已发布）——同为 mourner 作品，计划形成「mourner 家族移植系列」（下一步候选：earcut、turf 子集）。supercluster 的 kdbush 是 KD 树（点查询），flatbush 是 R 树（任意矩形 bbox 相交），语义互补不重复
 - **模块名**：`varalla/flatbush`（mooncakes 强制包名前缀=登录用户名 varalla，跟随 GitHub OAuth 且不可改名——supercluster 项目踩过）
 - **License**：自有代码 BSD-2-Clause + 上游 **ISC**（mourner/flatbush，© Vladimir Agafonkin）
-- **仓库**：gitee origin `https://gitee.com/YWNdesign/moonbit-flatbush`（✅ 已推送首笔 `1c17b88`，2026-12-21）+ GitHub 镜像 `https://github.com/YWNdesign/moonbit-flatbush`（**暂未建仓**，用户建好后 `git remote add github` 再推）。注意：本项目 GitHub 账号为 **YWNdesign**（与 supercluster 用的 varalla 不同）
+- **仓库**：gitee origin `https://gitee.com/YWNdesign/moonbit-flatbush`（✅ 持续推送中）+ GitHub 镜像 `https://github.com/varalla/moonbit-flatbush`（✅ 已建仓并推送，2026-12-22）。注意：本项目 GitHub 账号为 **varalla**（与 supercluster 相同；gitee 为 YWNdesign）
 - **状态**：🚧 立项（2026-12-21）且**核心移植已完成**：add/finish/search/collides/neighbors + Hilbert 表 + 双 radix 排序全部就位，`moon test --target js` **7/7 全绿**，其中 parity 测试与上游 JS 实现逐位一致（200 随机 box + 10 查询 + collides + neighbors，mulberry32(42) 种子，fixture 由 reference/gen_parity.mjs 生成）。待办：序列化格式（upstream `from`）、trim()、性能基准、README 完善、mooncakes 发布。**勿声称已完成**
 
 ## 从 supercluster 继承的血泪教训（必读，勿重蹈）
