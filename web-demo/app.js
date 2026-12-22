@@ -92,7 +92,7 @@ const geoMeta = new Array(N);
 }
 
 const mb = await import('./mbapi.js');
-const { fb_version, fb_build, fb_bounds, fb_search } = mb;
+const { fb_version, fb_build, fb_bounds, fb_search, fb_collides } = mb;
 
 // ---------- 地图 ----------
 const map = L.map('map', { zoomControl: true }).setView([22.9, 113.9], 11); // 默认落在珠三角核心
@@ -110,17 +110,26 @@ const state = {
   total: 0, buildMs: 0, version: '',
   queryMs: 0, hits: 0, rendered: 0,
   spanKm: [0, 0],
+  drawMode: false, conflicts: -1,
 };
 function renderStats() {
   document.getElementById('stats').innerHTML = [
     ['绑定版本', state.version],
     ['要素总数', state.total.toLocaleString()],
     ['索引构建耗时', state.buildMs.toFixed(0) + ' ms'],
-    ['视野查询耗时', state.queryMs.toFixed(1) + ' ms'],
-    ['视野命中（MBR 粗筛）', state.hits.toLocaleString()],
-    ['当前渲染', state.rendered.toLocaleString()],
-    ['视野跨度', state.spanKm[0] + ' × ' + state.spanKm[1] + ' km'],
+    ['视野查询耗时', state.drawMode ? '—' : state.queryMs.toFixed(1) + ' ms'],
+    ['视野命中（MBR 粗筛）', state.drawMode ? '—' : state.hits.toLocaleString()],
+    ['当前渲染', state.drawMode ? '—' : state.rendered.toLocaleString()],
+    ['视野跨度', state.drawMode ? '—' : state.spanKm[0] + ' × ' + state.spanKm[1] + ' km'],
+    ['新建地块冲突', state.conflicts < 0 ? '—'
+      : (state.conflicts ? '✗ 冲突 ' + state.conflicts + ' 处' : '✓ 无冲突')],
   ].map(([k, v]) => '<tr><td>' + k + '</td><td>' + v + '</td></tr>').join('');
+}
+function renderHint() {
+  document.getElementById('hint').innerHTML = state.drawMode
+    ? '<b>绘制模式</b>：拖拽鼠标画“新建地块”，松开即判定与既有要素的冲突（collides，规划审查语义）；完成后点“退出绘制模式”恢复。'
+    : '拖动或缩放地图：自动筛选视野内的面状要素（MBR 粗筛）；面板复选框过滤类型；'
+      + '缩放至 12 级以上显示名称标注；点“进入绘制模式”体验冲突判定。';
 }
 
 // ---------- 视野要素渲染（MBR 粗筛 + 类型过滤，canvas 自动裁剪视野外部分） ----------
@@ -171,6 +180,107 @@ function renderViewport() {
   renderStats();
 }
 
+// ---------- 绘制模式：新建地块冲突判定（collides 的规划审查语义） ----------
+const planLayer = L.layerGroup().addTo(map);   // 判定结果（地块框 + 冲突要素高亮）
+let drawStart = null, drawBox = null;
+let planBox = null, planHits = [];
+
+function setDrawMode(on) {
+  state.drawMode = on;
+  document.getElementById('btn-draw').textContent = on ? '退出绘制模式' : '进入绘制模式';
+  planLayer.clearLayers();
+  drawStart = null;
+  if (drawBox) { map.removeLayer(drawBox); drawBox = null; }
+  planBox = null; planHits = [];
+  state.conflicts = -1;
+  if (on) {
+    baseLayer.clearLayers();  // 绘制模式隐藏原有地块，突出规划对象
+  } else if (state.total > 0) {
+    renderViewport();         // 退出时按当前实时勾选的类型渲染
+  }
+  renderHint(); renderStats();
+}
+
+// 按下后把 move/up 提升到 document 层监听：Leaflet 的 Draggable 会在按下后于
+// document 层捕获后续事件，map 上的 mouseup 收不到（绘图插件的通用解法）。
+map.on('mousedown', ev => {
+  if (!state.drawMode) return;
+  drawStart = ev.latlng;
+  map.dragging.disable();
+  map.getContainer().style.cursor = 'crosshair';
+  const onMove = e => {
+    if (!drawStart) return;
+    const b = L.latLngBounds(drawStart, map.mouseEventToLatLng(e));
+    if (!drawBox) {
+      drawBox = L.rectangle(b, { color: '#1971C2', weight: 1.5, dashArray: '5 5', fill: false }).addTo(map);
+    } else {
+      drawBox.setBounds(b);
+    }
+  };
+  const onUp = e => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    map.dragging.enable();
+    map.getContainer().style.cursor = '';
+    const b = L.latLngBounds(drawStart, map.mouseEventToLatLng(e));
+    drawStart = null;
+    if (drawBox) { map.removeLayer(drawBox); drawBox = null; }
+    if (b.getNorth() - b.getSouth() < 1e-6 || b.getEast() - b.getWest() < 1e-6) return;
+    runPlanReview(b);
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+});
+
+function runPlanReview(b) {
+  const w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth();
+  const t0 = performance.now();
+  const hits = JSON.parse(fb_search(w, s, e, n)); // MBR 粗筛命中的即与地块相交的要素，永不漏
+  const collides = fb_collides(w, s, e, n) === 1;
+  state.queryMs = performance.now() - t0;
+  state.conflicts = hits.length;
+  planBox = b; planHits = hits;
+  renderPlanConflicts();
+}
+
+function renderPlanConflicts() {
+  planLayer.clearLayers();
+  const types = activeTypes();          // 冲突高亮与类别勾选联动
+  const shown = planHits.filter(([id]) => types.has(geoMeta[id].type));
+  state.conflicts = shown.length;
+  for (const [id] of shown) {
+    const meta = geoMeta[id];
+    const t = GEO_TYPES[meta.type];
+    const latlngs = [];
+    for (let v = vertOff[id]; v < vertOff[id + 1]; v++) {
+      latlngs.push([vertData[v * 2 + 1], vertData[v * 2]]);
+    }
+    L.polygon(latlngs, {
+      renderer: canvasRenderer,
+      color: t.color, weight: 1.5, fill: true, fillOpacity: 0.55,  // 与类别同色，不再整片红
+    }).addTo(planLayer).bindTooltip(meta.name + ' · ' + t.label + '（冲突）', { sticky: true });
+  }
+  const collides = shown.length > 0;
+  L.rectangle(planBox, {
+    color: collides ? '#E03131' : '#2F9E44', weight: 2, dashArray: '6 4',
+    fill: true, fillOpacity: collides ? 0.08 : 0.15,
+  }).addTo(planLayer).bindTooltip(collides
+    ? '✗ 新建地块与 ' + shown.length + ' 个要素冲突'
+    : '✓ 新建地块无冲突，可申报', { permanent: true, direction: 'top' });
+  renderStats();
+}
+
+// ---------- 类型图例与筛选复选（颜色与 GEO_TYPES 对齐，色块+文字同色强化绑定） ----------
+// 必须先生成复选框 DOM，下面的控件接线才能挂上 onchange
+document.getElementById('type-filters').innerHTML = GEO_TYPES
+  .map((t, i) => '<label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin:3px 0">'
+    + '<input type="checkbox" value="' + i + '" checked>'
+    + '<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:' + t.color
+    + ';border:1px solid rgba(0,0,0,.25)"></span>'
+    + '<span style="color:' + t.color + ';font-weight:600">' + t.label + '</span>'
+    + '</label>')
+  .join('');
+
 // ---------- 类型过滤（业务层属性过滤；索引只管空间） ----------
 function activeTypes() {
   const s = new Set();
@@ -180,11 +290,18 @@ function activeTypes() {
 
 // ---------- 控件 ----------
 document.querySelectorAll('#type-filters input').forEach(el => {
-  el.onchange = () => { if (state.total > 0) renderViewport(); };
+  el.onchange = () => {
+    if (state.drawMode) {
+      if (planBox) renderPlanConflicts();   // 绘制模式下勾选只重排冲突高亮，不触达正常渲染
+    } else if (state.total > 0) {
+      renderViewport();
+    }
+  };
 });
 document.getElementById('btn-reset').onclick = () => {
   map.setView([22.9, 113.9], 11);
 };
+document.getElementById('btn-draw').onclick = () => setDrawMode(!state.drawMode);
 
 // ---------- 启动 ----------
 const bar = document.getElementById('bar');
@@ -204,20 +321,12 @@ async function boot() {
   console.log('index bounds:', fb_bounds());
   bar.style.width = '100%';
   document.getElementById('loading').style.display = 'none';
-  renderStats(); renderViewport();
+  renderHint(); renderStats(); renderViewport();
 }
 boot().catch(err => {
   loadmsg.textContent = '加载失败：' + err.message + '（请确认已通过本地静态服务器访问，而非 file://）';
 });
 
-map.on('zoomend moveend', () => { if (state.total > 0) renderViewport(); });
-
-// ---------- 类型图例与筛选复选（颜色与 GEO_TYPES 对齐，色块+文字同色强化绑定） ----------
-document.getElementById('type-filters').innerHTML = GEO_TYPES
-  .map((t, i) => '<label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin:3px 0">'
-    + '<input type="checkbox" value="' + i + '" checked>'
-    + '<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:' + t.color
-    + ';border:1px solid rgba(0,0,0,.25)"></span>'
-    + '<span style="color:' + t.color + ';font-weight:600">' + t.label + '</span>'
-    + '</label>')
-  .join('');
+map.on('zoomend moveend', () => {
+  if (state.total > 0 && !state.drawMode) renderViewport();
+});
