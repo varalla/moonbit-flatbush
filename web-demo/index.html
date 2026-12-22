@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>moonbit-flatbush 在线演示 · 静态 Hilbert R-tree bbox 查询</title>
+<title>moonbit-flatbush 在线演示 · 海量面状要素加载</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   html, body { margin: 0; height: 100%; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
@@ -19,12 +19,12 @@
   #panel td { padding: 3px 0; }
   #panel td:first-child { color: #666; padding-right: 10px; white-space: nowrap; }
   #panel td:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-  #controls { margin: 10px 0 4px; display: flex; gap: 8px; }
-  #controls button, #controls select {
+  #controls { margin: 10px 0 4px; }
+  #controls button {
     font-size: 12px; padding: 5px 8px; border: 1px solid #d0d0d0; border-radius: 8px;
-    background: #fafafa; cursor: pointer; flex: 1; min-width: 0;
+    background: #fafafa; cursor: pointer; width: 100%;
   }
-  #controls button:disabled { opacity: .55; cursor: wait; }
+  #type-filters { margin-top: 4px; }
   #hint { font-size: 11px; color: #888; margin-top: 8px; line-height: 1.5; }
   #loading {
     position: absolute; inset: 0; z-index: 2000; background: rgba(255,255,255,.92);
@@ -33,32 +33,37 @@
   }
   #loading .bar { width: 240px; height: 6px; background: #e5e5e5; border-radius: 999px; overflow: hidden; }
   #loading .bar > div { width: 40%; height: 100%; background: #0FDC78; border-radius: 999px; transition: width .3s; }
-  .legend { font-size: 11px; color: #555; margin-top: 8px; line-height: 1.7; }
-  .sw { display: inline-block; width: 10px; height: 10px; border: 1px solid; margin-right: 5px; vertical-align: -1px; }
+  .geo-label { font: 600 10px "PingFang SC", "Microsoft YaHei", sans-serif; color: #333;
+    background: rgba(255,255,255,.85); border: none; box-shadow: none; padding: 0 3px; }
+  .geo-label::before { display: none; }
+  #disclaimer {
+    position: absolute; bottom: 12px; left: 12px; z-index: 1000; max-width: 360px;
+    background: rgba(255,255,255,.92); border-radius: 10px; padding: 10px 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.2); font-size: 11px; line-height: 1.6; color: #555;
+  }
+  #disclaimer strong { color: #333; }
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div id="panel">
-  <h1>MoonBit flatbush bbox 查询演示</h1>
-  <div class="sub">中国区域合成矩形 · 纯 MoonBit JS 后端静态 Hilbert R-tree</div>
+  <h1>海量面状要素加载演示 · MoonBit flatbush</h1>
+  <div class="sub">仿高德地图视野裁剪 · 拖动/缩放即筛选，索引在计算层</div>
   <table id="stats"></table>
-  <div id="controls">
-    <select id="sel-mode">
-      <option value="search">bbox 相交查询（框选）</option>
-      <option value="neighbors">K 近邻（点击）</option>
-    </select>
-    <button id="btn-clear">清除结果</button>
-  </div>
-  <div id="hint"></div>
-  <div class="legend">
-    <span class="sw" style="border-color:#3E63DD;background:rgba(62,99,221,.12)"></span>索引矩形
-    <span class="sw" style="border-color:#E8590C;background:rgba(232,89,12,.35)"></span>查询命中
-    <span class="sw" style="border-color:#1971C2;background:rgba(25,113,194,.35)"></span>K 近邻
-  </div>
+  <div id="controls"><button id="btn-reset">重置视图</button></div>
+  <div id="type-filters"></div>
+  <div id="hint">拖动或缩放地图：自动筛选视野内的面状要素（MBR 粗筛）；
+    面板复选框过滤类型；缩放至 12 级以上显示名称标注。</div>
+</div>
+<div id="disclaimer">
+  <strong>本页要素均为随机生成的假数据</strong>（随机撒布于广东省范围内，非真实地理数据）；
+  演示逻辑<strong>仿制高德地图的海量数据加载</strong>：38,000 个面状要素（湖泊/林地/草地/耕地/建成区）以
+  <strong>最小外接矩形（MBR）</strong>入索引（varalla/flatbush，MoonBit 移植），拖动/缩放地图时仅对视野做 MBR 粗筛后渲染。
+  视野命中超过 1200 时按<strong>等距抽样</strong>渲染（上限 1200，低缩放级防绘制过载，真实地图引擎的通用做法）；
+  MBR 为计算层概念，页面只显示实际要素形状，粗筛保证永不漏。
 </div>
 <div id="loading">
-  <div>正在生成合成矩形并构建 R-tree 索引…</div>
+  <div>正在生成假数据并构建空间索引…</div>
   <div class="bar"><div id="bar"></div></div>
   <div id="loadmsg" style="font-size:12px;color:#888;"></div>
 </div>

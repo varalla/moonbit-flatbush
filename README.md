@@ -22,7 +22,9 @@ mooncakes.io 暂无同类实现（2026-12 实查）。
 moon run examples/demo --target js
 ```
 
-浏览器可视化 demo（Leaflet 地图 + 38000 合成矩形，索引与查询全部走 MoonBit
+浏览器可视化 demo（Leaflet 地图 + 38000 个面状 GIS 要素，随机撒布于广东省内，
+仿高德地图的海量数据加载逻辑：要素以最小外接矩形（MBR）入索引，拖动/缩放地图
+自动筛选视野内要素（命中超 1200 按等距抽样渲染），索引与查询全部走 MoonBit
 JS 后端产物）：
 
 ```
@@ -31,8 +33,8 @@ node web-demo/tools/add_attribution.cjs   # 重建后补产物许可头（幂等
 node web-demo/tools/serve.cjs             # http://localhost:8787
 ```
 
-交互：Shift + 拖拽画查询框执行 bbox 相交查询（`search` + `collides`），
-下拉切到 K 近邻模式后单击取最近 5 个矩形（`neighbors`）。
+交互：视角变化即 `search(视野bbox)` 自动筛选；面板复选框按类型过滤；
+缩放至 12 级以上显示名称标注。MBR 仅存在于计算层，页面只显示实际要素形状。
 
 ## 验证
 
