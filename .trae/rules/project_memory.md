@@ -58,6 +58,14 @@
 - PowerShell：不支持 heredoc；git commit 多行用多个 `-m`；**勿用 Set-Content 改配置文件**（BOM 会毒死 moon.mod 解析）
 - mooncakes 发布：moon.mod 必须加 `preferred_target = "js"`；**每次发版 bump 四处版本并重建 release 产物**（supercluster 0.1.3 曾因未重建导致包内版本滞后）；`moon login/register` 用 GitHub 账号
 
+### web-demo 前端教训（2026-12-22 绘制模式实战，亲测踩坑）
+
+- **Leaflet 拖拽绘制**：map 上的 `mouseup` 在按下拖拽后收不到（Draggable 在 document 层捕获后续事件）→ mousedown 后把 move/up 监听挂 `document`，坐标用 `map.mouseEventToLatLng(e)` 换算（绘图插件通用解法）
+- **绑定接线**：mbapi.js 是 ES 模块按名导出，app.js 侧解构漏一个就运行时 `undefined`——新增 MoonBit 绑定必须同步补解构行（本次 `fb_collides` 漏过）
+- **动态 DOM 接线顺序**：复选框等由 JS 生成的元素必须**先生成再挂 onchange**，挂早了容器为空、处理器全丢且无报错（本次类型过滤完全失效的根因）
+- `el.checked = x` 直接赋值不触发 onchange——批量勾选重置用它，避免逐项触发渲染
+- demo 现状：50 万面状要素（实测极限约百万的五成）+ 视野裁剪 + 绘制模式冲突判定（collides，与点聚合索引的差异化叙事）
+
 ### 约定
 
 - commit：正式功能用描述性英文标题（如 `feat: port flatbush static R-tree`）；模糊备注用 `chore: misc config`（用户要求看不出内容时）
