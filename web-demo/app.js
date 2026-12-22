@@ -38,39 +38,45 @@ const GEO_TYPES = [
 ];
 
 // 全部要素落在广东省内：珠三角核心密集（60%），全省散布（40%），模拟真实要素分布
-const N_CORE = 22800;   // 珠三角核心（广州/深圳/佛山/东莞一带）
-const N_SCATTER = 15200; // 全省散布
-const N = N_CORE + N_SCATTER; // 38000
+const N_CORE = 300000;   // 珠三角核心（广州/深圳/佛山/东莞一带）
+const N_SCATTER = 200000; // 全省散布
+const N = N_CORE + N_SCATTER; // 500000 —— MoonBit 产物实测性能极限约 100 万，取五成
+const VERT_MAX = 14;     // 每要素顶点数上界（7~14）
 
-const rects = new Float64Array(N * 4); // MBR，索引输入
-// geoMeta[i] = { name, type, verts }，verts 为不规则多边形顶点 [lng,lat]（渲染用，不进索引）
+const rects = new Float64Array(N * 4);          // MBR，索引输入
+const vertData = new Float32Array(N * VERT_MAX * 2); // 全部顶点平铺存储（渲染用，不进索引）
+const vertOff = new Int32Array(N + 1);          // 每要素顶点起始下标
+// geoMeta[i] = { name, type }，名称/类型不进索引，仅渲染标注用
 const geoMeta = new Array(N);
 {
   const rng = mulberry32(42);
-  let i = 0;
+  let i = 0, w = 0; // w: vertData 写入游标
   const pushFeature = (cx, cy) => {
     const tIdx = Math.floor(rng() * GEO_TYPES.length);
     const t = GEO_TYPES[tIdx];
-    // 不规则多边形：6~10 个顶点绕中心扰动，尺度约 1~3 km
-    const nV = 6 + Math.floor(rng() * 5);
-    const baseR = 0.01 + rng() * 0.01;
-    const verts = [];
+    // 有机不规则多边形：多倍频正弦扰动半径 + 随机旋转/压扁，7~14 顶点，尺度约 0.8~2 km
+    const nV = 7 + Math.floor(rng() * 8);
+    const baseR = 0.008 + rng() * 0.007;
+    const rot = rng() * Math.PI * 2;
+    const squash = 0.5 + rng() * 0.7;
+    const f1 = 2 + Math.floor(rng() * 3), p1 = rng() * Math.PI * 2, a1 = 0.15 + rng() * 0.3;
+    const f2 = 5 + Math.floor(rng() * 4), p2 = rng() * Math.PI * 2, a2 = 0.05 + rng() * 0.12;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    vertOff[i] = w;
     for (let v = 0; v < nV; v++) {
-      const ang = (v / nV) * Math.PI * 2 + (rng() - 0.5) * 0.6;
-      const r = baseR * (0.5 + rng() * 0.8);
-      const x = cx + Math.cos(ang) * r;
-      const y = cy + Math.sin(ang) * r * 0.8;
-      verts.push([x, y]);
+      const th = (v / nV) * Math.PI * 2;
+      const r = baseR * (1 + a1 * Math.sin(f1 * th + p1) + a2 * Math.sin(f2 * th + p2) + (rng() - 0.5) * 0.1);
+      const x = cx + Math.cos(th + rot) * r;
+      const y = cy + Math.sin(th + rot) * r * squash;
+      vertData[w * 2] = x; vertData[w * 2 + 1] = y; w++;
       if (x < minX) minX = x; if (x > maxX) maxX = x;
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
     rects[i * 4] = minX; rects[i * 4 + 1] = minY;
     rects[i * 4 + 2] = maxX; rects[i * 4 + 3] = maxY;
     geoMeta[i] = {
-      name: t.names[Math.floor(rng() * t.names.length)] + '-' + String(i + 1).padStart(5, '0'),
+      name: t.names[Math.floor(rng() * t.names.length)] + '-' + String(i + 1).padStart(6, '0'),
       type: tIdx,
-      verts,
     };
     i++;
   };
@@ -82,6 +88,7 @@ const geoMeta = new Array(N);
     // 广东省 bbox：lng 110.4~117.2，lat 20.4~25.4
     pushFeature(110.4 + rng() * 6.8, 20.4 + rng() * 5.0);
   }
+  vertOff[N] = w;
 }
 
 const mb = await import('./mbapi.js');
@@ -141,9 +148,13 @@ function renderViewport() {
   const showLabels = map.getZoom() >= 12;
   let labeled = 0;
   for (let k = 0; k < shown.length; k += stride) {
-    const meta = geoMeta[shown[k]];
+    const id = shown[k];
+    const meta = geoMeta[id];
     const t = GEO_TYPES[meta.type];
-    const latlngs = meta.verts.map(([x, y]) => [y, x]);
+    const latlngs = [];
+    for (let v = vertOff[id]; v < vertOff[id + 1]; v++) {
+      latlngs.push([vertData[v * 2 + 1], vertData[v * 2]]);
+    }
     const layer = L.polygon(latlngs, {
       renderer: canvasRenderer,
       color: t.color, weight: 0.8, fill: true, fillOpacity: 0.42,
@@ -179,7 +190,7 @@ document.getElementById('btn-reset').onclick = () => {
 const bar = document.getElementById('bar');
 const loadmsg = document.getElementById('loadmsg');
 async function boot() {
-  loadmsg.textContent = '正在为 ' + N.toLocaleString() + ' 个面状要素构建索引…';
+  loadmsg.textContent = '正在生成 ' + N.toLocaleString() + ' 个面状要素并构建索引…';
   bar.style.width = '55%';
   await new Promise(r => setTimeout(r, 30));
   const t0 = performance.now();
