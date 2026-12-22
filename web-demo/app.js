@@ -28,13 +28,13 @@ function mulberry32(seed) {
   };
 }
 
-// ---------- 要素类型（5 类，颜色区分） ----------
+// ---------- 要素类型（5 类，高区分度色板：蓝/绿/黄绿/橙/紫） ----------
 const GEO_TYPES = [
   { label: '湖泊',   color: '#1971C2', names: ['镜湖', '碧湖', '青龙湖', '月牙湖', '澄湖', '翠泽'] },
-  { label: '林地',   color: '#2B8A3E', names: ['青松林', '翠岗林场', '红松林', '云杉林', '碧岭', '苍林'] },
-  { label: '草地',   color: '#94D82D', names: ['青原', '绿茵草场', '牧野', '芳草滩', '茵原', '绿洲草甸'] },
-  { label: '耕地',   color: '#F59F00', names: ['麦田', '稻香田', '沃野', '金穗田', '良田', '阡陌'] },
-  { label: '建成区', color: '#868E96', names: ['城东新区', '工业坊', '城镇片区', '聚落', '城厢', '市镇'] },
+  { label: '林地',   color: '#2F9E44', names: ['青松林', '翠岗林场', '红松林', '云杉林', '碧岭', '苍林'] },
+  { label: '草地',   color: '#C0CA33', names: ['青原', '绿茵草场', '牧野', '芳草滩', '茵原', '绿洲草甸'] },
+  { label: '耕地',   color: '#E8590C', names: ['麦田', '稻香田', '沃野', '金穗田', '良田', '阡陌'] },
+  { label: '建成区', color: '#9C36B5', names: ['城东新区', '工业坊', '城镇片区', '聚落', '城厢', '市镇'] },
 ];
 
 // 全部要素落在广东省内：珠三角核心密集（60%），全省散布（40%），模拟真实要素分布
@@ -146,7 +146,7 @@ function renderViewport() {
     const latlngs = meta.verts.map(([x, y]) => [y, x]);
     const layer = L.polygon(latlngs, {
       renderer: canvasRenderer,
-      color: t.color, weight: 0.8, fill: true, fillOpacity: 0.35,
+      color: t.color, weight: 0.8, fill: true, fillOpacity: 0.42,
       interactive: true,
     }).addTo(baseLayer);
     // 单次绑定：高缩放常驻名称标签，低缩放悬停显示名称+类型
@@ -201,10 +201,12 @@ boot().catch(err => {
 
 map.on('zoomend moveend', () => { if (state.total > 0) renderViewport(); });
 
-// ---------- 类型图例与筛选复选（颜色与 GEO_TYPES 对齐） ----------
+// ---------- 类型图例与筛选复选（颜色与 GEO_TYPES 对齐，色块+文字同色强化绑定） ----------
 document.getElementById('type-filters').innerHTML = GEO_TYPES
-  .map((t, i) => '<label style="display:flex;align-items:center;gap:5px;font-size:11px;color:#555;cursor:pointer;margin:2px 0">'
+  .map((t, i) => '<label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin:3px 0">'
     + '<input type="checkbox" value="' + i + '" checked>'
-    + '<span class="sw" style="border-color:' + t.color + ';background:' + t.color + '55"></span>' + t.label
+    + '<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:' + t.color
+    + ';border:1px solid rgba(0,0,0,.25)"></span>'
+    + '<span style="color:' + t.color + ';font-weight:600">' + t.label + '</span>'
     + '</label>')
   .join('');
