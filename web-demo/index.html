@@ -19,10 +19,10 @@
   #panel td { padding: 3px 0; }
   #panel td:first-child { color: #666; padding-right: 10px; white-space: nowrap; }
   #panel td:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-  #controls { margin: 10px 0 4px; }
+  #controls { margin: 10px 0 4px; display: flex; gap: 8px; }
   #controls button {
     font-size: 12px; padding: 5px 8px; border: 1px solid #d0d0d0; border-radius: 8px;
-    background: #fafafa; cursor: pointer; width: 100%;
+    background: #fafafa; cursor: pointer; flex: 1; min-width: 0;
   }
   #type-filters { margin-top: 4px; }
   #hint { font-size: 11px; color: #888; margin-top: 8px; line-height: 1.5; }
@@ -50,7 +50,10 @@
   <h1>海量面状要素加载演示 · MoonBit flatbush</h1>
   <div class="sub">仿高德地图视野裁剪 · 拖动/缩放即筛选，索引在计算层</div>
   <table id="stats"></table>
-  <div id="controls"><button id="btn-reset">重置视图</button></div>
+  <div id="controls">
+    <button id="btn-draw">进入绘制模式</button>
+    <button id="btn-reset">重置视图</button>
+  </div>
   <div id="type-filters"></div>
   <div id="hint">拖动或缩放地图：自动筛选视野内的面状要素（MBR 粗筛）；
     面板复选框过滤类型；缩放至 12 级以上显示名称标注。</div>
@@ -62,6 +65,8 @@
   性能说明：索引查询本身随规模增长缓慢（50 万要素索引构建约 0.2 秒、单次视野查询毫秒级），
   <strong>要素数量的压力主要来自渲染侧</strong>——故视野命中超过 1200 时按<strong>等距抽样</strong>渲染
   （上限 1200，低缩放级防绘制过载，真实地图引擎的通用做法）；规模为实测性能极限（约 100 万）的五成。
+  <strong>绘制模式</strong>演示 collides 碰撞判定：拖拽画一个拟新建地块，即刻判定与既有要素的冲突并统计（规划审查语义）——
+  这是点聚合索引（无范围概念）在原理上无法提供的查询。
   MBR 为计算层概念，页面只显示实际要素形状，粗筛保证永不漏。
 </div>
 <div id="loading">
