@@ -16,6 +16,9 @@ ISC 许可所要求的版权与许可声明必须随副本一并保留——本�
 - SPDX: ISC
 - Derived material in this repo:
   - `src/flatbush.mbt` — MoonBit port of the static packed Hilbert R-tree
+  - `src/flatbush_test.mbt` / `src/parity_fixture.mbt` — test expectations
+    derived from the upstream implementation/test suite (fixture is generated
+    by `reference/gen_parity.mjs`; the ISC notice is part of its output template)
   - `reference/index.js` / `reference/test.js` — verbatim upstream sources,
     kept as porting/parity reference (ISC notices apply to these copies)
 - License text (verbatim from https://github.com/mourner/flatbush/blob/main/LICENSE):
