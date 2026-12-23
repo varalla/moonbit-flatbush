@@ -11,7 +11,7 @@
   #panel {
     position: absolute; top: 12px; right: 12px; z-index: 1000;
     background: #fff; border-radius: 12px; padding: 14px 16px;
-    box-shadow: 0 1px 6px rgba(0,0,0,.25); min-width: 230px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.25); width: 362px;
   }
   #panel h1 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
   #panel .sub { font-size: 11px; color: #666; margin-bottom: 10px; }
@@ -37,11 +37,11 @@
     background: rgba(255,255,255,.85); border: none; box-shadow: none; padding: 0 3px; }
   .geo-label::before { display: none; }
   #disclaimer {
-    position: absolute; bottom: 12px; left: 12px; z-index: 1000; max-width: 360px;
-    background: rgba(255,255,255,.92); border-radius: 10px; padding: 10px 12px;
-    box-shadow: 0 1px 6px rgba(0,0,0,.2); font-size: 11px; line-height: 1.6; color: #555;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid #e8e8e8;
+    background: #f8f9fa; border-radius: 8px; padding: 8px 10px;
+    font-size: 11px; line-height: 1.6; color: #777;
   }
-  #disclaimer strong { color: #333; }
+  #disclaimer strong { color: #444; }
 </style>
 </head>
 <body>
@@ -57,17 +57,11 @@
   <div id="type-filters"></div>
   <div id="hint">拖动或缩放地图：自动筛选视野内的面状要素（MBR 粗筛）；
     面板复选框过滤类型；缩放至 12 级以上显示名称标注。</div>
-</div>
-<div id="disclaimer">
-  <strong>本页要素均为随机生成的假数据</strong>（随机撒布于广东省范围内，非真实地理数据）；
-  演示逻辑<strong>仿制高德地图的海量数据加载</strong>：500,000 个面状要素（湖泊/林地/草地/耕地/建成区）以
-  <strong>最小外接矩形（MBR）</strong>入索引（varalla/flatbush，MoonBit 移植），拖动/缩放地图时仅对视野做 MBR 粗筛后渲染。
-  性能说明：索引查询本身随规模增长缓慢（50 万要素索引构建约 0.2 秒、单次视野查询毫秒级），
-  <strong>要素数量的压力主要来自渲染侧</strong>——故视野命中超过 1200 时按<strong>等距抽样</strong>渲染
-  （上限 1200，低缩放级防绘制过载，真实地图引擎的通用做法）；规模为实测性能极限（约 100 万）的五成。
-  <strong>绘制模式</strong>演示 collides 碰撞判定：拖拽画一个拟新建地块，即刻判定与既有要素的冲突并统计（规划审查语义）——
-  这是点聚合索引（无范围概念）在原理上无法提供的查询。
-  MBR 为计算层概念，页面只显示实际要素形状，粗筛保证永不漏。
+  <div id="disclaimer">
+    本页要素均为<strong>随机生成的假数据</strong>（广东省内撒布）；50 万面状要素以 MBR 入<strong>范围索引</strong>
+    （varalla/flatbush，MoonBit 实现）实现海量加载，查询毫秒级，<strong>性能瓶颈在渲染侧</strong>
+    （命中超 1200 时按等距抽样渲染，冲突高亮同规则）；<strong>绘制模式</strong>演示地块重叠冲突判定（MBR 粗筛 + 业务层射线法精判的两段式）——范围索引相对点聚合索引的独有能力。
+  </div>
 </div>
 <div id="loading">
   <div>正在生成假数据并构建空间索引…</div>

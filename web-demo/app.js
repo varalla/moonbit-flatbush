@@ -54,9 +54,9 @@ const geoMeta = new Array(N);
   const pushFeature = (cx, cy) => {
     const tIdx = Math.floor(rng() * GEO_TYPES.length);
     const t = GEO_TYPES[tIdx];
-    // 有机不规则多边形：多倍频正弦扰动半径 + 随机旋转/压扁，7~14 顶点，尺度约 0.8~2 km
+    // 有机不规则多边形：多倍频正弦扰动半径 + 随机旋转/压扁，7~14 顶点，尺度约 0.13~0.25 km（三次缩减，为最初的 1/45）
     const nV = 7 + Math.floor(rng() * 8);
-    const baseR = 0.008 + rng() * 0.007;
+    const baseR = 0.0012 + rng() * 0.001;
     const rot = rng() * Math.PI * 2;
     const squash = 0.5 + rng() * 0.7;
     const f1 = 2 + Math.floor(rng() * 3), p1 = rng() * Math.PI * 2, a1 = 0.15 + rng() * 0.3;
@@ -135,6 +135,7 @@ function renderHint() {
 
 // ---------- 视野要素渲染（MBR 粗筛 + 类型过滤，canvas 自动裁剪视野外部分） ----------
 const RENDER_CAP = 1200;
+const PLAN_CAP = 1200;    // 冲突高亮渲染上限（计数仍为真实冲突数，绘制按等距抽样）
 const LABEL_CAP = 250;
 function renderViewport() {
   const b = map.getBounds();
@@ -168,9 +169,12 @@ function renderViewport() {
     }
     const layer = L.polygon(latlngs, {
       renderer: canvasRenderer,
-      color: t.color, weight: 0.8, fill: true, fillOpacity: 0.42,
+      color: t.color, weight: 1.3, fill: true, fillOpacity: 0.10,  // 轮廓模式：防密集叠色，靠描边辨形
       interactive: true,
     }).addTo(baseLayer);
+    // hover 高亮：轮廓 → 实色，mouseout 还原（canvas 命中检测与 sticky tooltip 同机制）
+    layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.45, weight: 2 }));
+    layer.on('mouseout', () => layer.setStyle({ color: t.color, weight: 1.3, fillOpacity: 0.10 }));
     // 单次绑定：高缩放常驻名称标签，低缩放悬停显示名称+类型
     if (showLabels && labeled < LABEL_CAP) {
       layer.bindTooltip(meta.name, { permanent: true, direction: 'center', className: 'geo-label' });
@@ -234,14 +238,54 @@ map.on('mousedown', ev => {
   document.addEventListener('mouseup', onUp);
 });
 
+// ---------- 射线法精判（业务层；索引只做 MBR 粗筛，两段式分工） ----------
+function pip(x, y, id) {  // point-in-polygon，垂直射线法
+  const lo = vertOff[id], hi = vertOff[id + 1];
+  let inside = false;
+  for (let i = lo, j = hi - 1; i < hi; j = i++) {
+    const xi = vertData[i * 2], yi = vertData[i * 2 + 1];
+    const xj = vertData[j * 2], yj = vertData[j * 2 + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function segInt(ax, ay, bx, by, cx, cy, dx, dy) {  // 线段严格相交（跨立实验）
+  const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+  const d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
+  const d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+function polyRectIntersect(id, w, s, e, n) {  // 多边形本体 vs 轴对齐矩形
+  const lo = vertOff[id], hi = vertOff[id + 1];
+  for (let i = lo; i < hi; i++) {  // 多边形任一顶点落在框内
+    const x = vertData[i * 2], y = vertData[i * 2 + 1];
+    if (x >= w && x <= e && y >= s && y <= n) return true;
+  }
+  const corners = [[w, s], [e, s], [e, n], [w, n]];
+  for (const [cx, cy] of corners) if (pip(cx, cy, id)) return true;  // 框角落入多边形
+  for (let i = lo, j = hi - 1; i < hi; j = i++) {  // 多边形任一边与框四边相交
+    const ax = vertData[i * 2], ay = vertData[i * 2 + 1];
+    const bx = vertData[j * 2], by = vertData[j * 2 + 1];
+    if (segInt(ax, ay, bx, by, w, s, e, s)) return true;
+    if (segInt(ax, ay, bx, by, e, s, e, n)) return true;
+    if (segInt(ax, ay, bx, by, e, n, w, n)) return true;
+    if (segInt(ax, ay, bx, by, w, n, w, s)) return true;
+  }
+  return false;
+}
+
 function runPlanReview(b) {
   const w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth();
   const t0 = performance.now();
   const hits = JSON.parse(fb_search(w, s, e, n)); // MBR 粗筛命中的即与地块相交的要素，永不漏
-  const collides = fb_collides(w, s, e, n) === 1;
+  const mbrCollides = fb_collides(w, s, e, n) === 1; // 粗筛层布尔判定：无相交则本体必无相交，可短路精判
   state.queryMs = performance.now() - t0;
-  state.conflicts = hits.length;
-  planBox = b; planHits = hits;
+  planBox = b;
+  planHits = mbrCollides
+    ? hits.filter(([id]) => polyRectIntersect(id, w, s, e, n)) // 射线法精判：淘汰 MBR 假阳性
+    : [];
+  state.conflicts = planHits.length;
   renderPlanConflicts();
 }
 
@@ -250,17 +294,23 @@ function renderPlanConflicts() {
   const types = activeTypes();          // 冲突高亮与类别勾选联动
   const shown = planHits.filter(([id]) => types.has(geoMeta[id].type));
   state.conflicts = shown.length;
-  for (const [id] of shown) {
+  const stride = Math.ceil(shown.length / PLAN_CAP) || 1;  // 冲突过多时等距抽样绘制，计数不抽样
+  let drawn = 0;
+  for (let k = 0; k < shown.length && drawn < PLAN_CAP; k += stride) {
+    drawn++;
+    const [id] = shown[k];
     const meta = geoMeta[id];
     const t = GEO_TYPES[meta.type];
     const latlngs = [];
     for (let v = vertOff[id]; v < vertOff[id + 1]; v++) {
       latlngs.push([vertData[v * 2 + 1], vertData[v * 2]]);
     }
-    L.polygon(latlngs, {
+    const planPoly = L.polygon(latlngs, {
       renderer: canvasRenderer,
-      color: t.color, weight: 1.5, fill: true, fillOpacity: 0.55,  // 与类别同色，不再整片红
+      color: t.color, weight: 1.5, fill: true, fillOpacity: 0.12,  // 轮廓模式，与主视图一致
     }).addTo(planLayer).bindTooltip(meta.name + ' · ' + t.label + '（冲突）', { sticky: true });
+    planPoly.on('mouseover', () => planPoly.setStyle({ fillOpacity: 0.5, weight: 2.2 }));
+    planPoly.on('mouseout', () => planPoly.setStyle({ color: t.color, weight: 1.5, fillOpacity: 0.12 }));
   }
   const collides = shown.length > 0;
   L.rectangle(planBox, {
