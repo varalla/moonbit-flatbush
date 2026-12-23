@@ -108,7 +108,7 @@ const baseLayer = L.layerGroup().addTo(map);   // 视野内要素
 // ---------- 统计面板 ----------
 const state = {
   total: 0, buildMs: 0, version: '',
-  queryMs: 0, hits: 0, rendered: 0,
+  queryMs: 0, hits: 0, filtered: 0, rendered: 0,
   spanKm: [0, 0],
   drawMode: false, conflicts: -1,
 };
@@ -118,7 +118,8 @@ function renderStats() {
     ['要素总数', state.total.toLocaleString()],
     ['索引构建耗时', state.buildMs.toFixed(0) + ' ms'],
     ['视野查询耗时', state.drawMode ? '—' : state.queryMs.toFixed(1) + ' ms'],
-    ['视野命中（MBR 粗筛）', state.drawMode ? '—' : state.hits.toLocaleString()],
+    ['视野命中（MBR 粗筛）', state.drawMode ? '—'
+      : state.hits.toLocaleString() + '（类型过滤后 ' + state.filtered.toLocaleString() + '）'],
     ['当前渲染', state.drawMode ? '—' : state.rendered.toLocaleString()],
     ['视野跨度', state.drawMode ? '—' : state.spanKm[0] + ' × ' + state.spanKm[1] + ' km'],
     ['新建地块冲突', state.conflicts < 0 ? '—'
@@ -151,6 +152,7 @@ function renderViewport() {
   const active = activeTypes();
   const shown = [];
   for (const [id] of hits) if (active.has(geoMeta[id].type)) shown.push(id);
+  state.filtered = shown.length;
   state.rendered = Math.min(shown.length, RENDER_CAP);
   baseLayer.clearLayers();
   const stride = Math.ceil(shown.length / RENDER_CAP) || 1;
