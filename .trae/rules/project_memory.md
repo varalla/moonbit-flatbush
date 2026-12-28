@@ -10,7 +10,7 @@
 - **模块名**：`varalla/flatbush`（mooncakes 强制包名前缀=登录用户名 varalla，跟随 GitHub OAuth 且不可改名——supercluster 项目踩过）
 - **License**：自有代码 BSD-2-Clause + 上游 **ISC**（mourner/flatbush，© Vladimir Agafonkin）
 - **仓库**：gitee origin `https://gitee.com/YWNdesign/moonbit-flatbush`（✅ 持续推送中）+ GitHub 镜像 `https://github.com/varalla/moonbit-flatbush`（✅ 已建仓并推送，2026-12-22）。注意：本项目 GitHub 账号为 **varalla**（与 supercluster 相同；gitee 为 YWNdesign）
-- **状态**：🚧 立项（2026-12-21）且**核心移植已完成**：add/finish/search/collides/neighbors + Hilbert 表 + 双 radix 排序全部就位，`moon test --target js` **7/7 全绿**，其中 parity 测试与上游 JS 实现逐位一致（200 随机 box + 10 查询 + collides + neighbors，mulberry32(42) 种子，fixture 由 reference/gen_parity.mjs 生成）。待办：序列化格式（upstream `from`）、trim()、性能基准。**勿声称已完成**
+- **状态**：🚧 立项（2026-12-21）且**核心移植 + 序列化 + 性能基准已完成**：add/finish/search/collides/neighbors + Hilbert 表 + 双 radix 排序 + serialize/from_bytes（与上游 v3 格式逐字节对拍一致）+ trim 全部就位，`moon test --target js` **16/16 全绿**，`moon check --deny-warn` 干净；`评审材料/` 目录已建（测试日志/对拍说明/API对照表/benchmark/截图）；上游 Ports 列表 PR 已提（mourner/flatbush#84）。待办：mooncakes 发布（用户执行）→ 发布口径切换（🚧→✅、版本号四处）。**勿声称已发布**
 - **mooncakes 发布押后**：用户拍板「未过初审不发仓库」——月度验收（2027-01 第一周，快照 2026-12-31）通过后再 publish
 - **moonc 1.0.0-rc3 迁移（2026-12-28 完成，验收硬性要求 moonc ≥ 1.0.0-rc3；本机已从 v0.10.21 升级）**：①moon.pkg：`options("is-main": true)` → 顶层 `pkgtype(kind: "executable")`；`options(link: {...})` 键名必须带引号；**`link.js.exports` 整体弃用** → 源码注解 `#export_name("fb_version")`（要求 `pkgtype(kind: "foreign_library")`，且 foreign_library 包**不能有 fn main**，E4069）；②`-> T!Err` → `-> T raise Err`（纯语法改名）；③**未限定名从可忽略警告升级为 deny-warn 错误**——黑盒测试的库函数/类型/常量必须 `@src.` 前缀；replace_all 防双重前缀与子串陷阱（FlatbushError 含 Flatbush、先长后短）；④`member` 成保留字；⑤`>>` 与 `&` 同用需括号；⑥CI：`.github/workflows/check.yml`（moonbit-community/setup-moonbit + check --deny-warn + build/test js debug+release）
 
@@ -59,6 +59,18 @@
 - **Shell 沙箱拦截项目目录写操作** → git/moon/复制等命令需 `dangerouslyDisableSandbox: true`
 - PowerShell：不支持 heredoc；git commit 多行用多个 `-m`；**勿用 Set-Content 改配置文件**（BOM 会毒死 moon.mod 解析）
 - mooncakes 发布：moon.mod 必须加 `preferred_target = "js"`；**每次发版 bump 四处版本并重建 release 产物**（supercluster 0.1.3 曾因未重建导致包内版本滞后）；`moon login/register` 用 GitHub 账号
+
+### 序列化/基准阶段新增（2026-12-28，亲测踩坑）
+
+- **PS5.1 管道 BOM 污染**：`$OutputEncoding = [Text.Encoding]::UTF8` 自带 BOM，管道喂 `git credential fill` 等原生命令时首行被 EF BB BF 污染（报 "missing protocol field"）→ 用 `New-Object System.Text.UTF8Encoding($false)`
+- **MoonBit 位转换原语**（core 内置）：`Double::reinterpret_as_int64` ↔ `Int64::reinterpret_as_uint64` ↔ `UInt64::reinterpret_as_double`；小端写 `FixedArray::unsafe_write_uint16/32/64_le`；`FixedArray[Byte]`→`Bytes` 用 `unsafe_reinterpret_as_bytes`（`Bytes::from_fixedarray` 已弃用；数组插值打印用 Show 已弃用，只打印提示语）
+- **上游格式关键细节**：索引类型分界是 **numNodes < 16384 ? u16 : u32**（上游 README 写 numItems<65536 是旧说法，以 index.js 为准）；`from()` 的 bounds 取**根框**（readRoot），`_pos = boxes.length`；v3 头 = 0xfb + (3<<4)+8 + nodeSize u16le + numItems u32le
+- **catch 部分匹配是 Error**：try 体若可能抛多种错误（如 ser_fail 的 TestError + 库的 FlatbushError），catch 必须补通配分支 `_ => ...`，否则 partial_match 编译失败
+- **neighbors 签名**：k 是 labeled `max_results=5.0`（Double），不是第三位置参数
+- struct 字段 `boxes/indices` 已改 `mut`（trim 原地换数组所需）——新代码可直接赋值
+- 对拍扩展方法论：序列化对拍 = fixture 内嵌上游 buffer（gen_serialized_fixture.mjs 生成 `pub let upstream_serialized_200 : Bytes = b"..."`）+ 正向逐字节相等断言 + 反向 from_bytes 跑全部 parity 查询
+
+
 
 ### web-demo 前端教训（2026-12-22 绘制模式实战，亲测踩坑）
 
