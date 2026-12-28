@@ -17,12 +17,14 @@ extern "js" fn js_maxy(i : Int) -> Double = "globalThis.__FB_MAXY"
 let index_ref : Ref[Option[@fb.Flatbush]] = Ref(None)
 
 /// Library version tag, also used as a smoke test for the JS binding.
+#export_name("fb_version")
 pub fn fb_version() -> String {
   "varalla/flatbush 0.1.0 (MoonBit JS backend)"
 }
 
 /// Read `count` rectangles from JS-provided accessors and build the index.
 /// Returns the number of indexed rectangles, or -1 on build failure.
+#export_name("fb_build")
 pub fn fb_build(count : Int) -> Int {
   let index = @fb.Flatbush::new(num_items=count)
   let mut i = 0
@@ -50,6 +52,7 @@ pub fn fb_build(count : Int) -> Int {
 }
 
 /// Overall index bounds as JSON, or "{}" when no index exists.
+#export_name("fb_bounds")
 pub fn fb_bounds() -> String {
   match index_ref.val {
     None => "{}"
@@ -64,6 +67,7 @@ fn write_rect(buf : StringBuilder, id : Int) -> Unit {
 }
 
 /// bbox search; returns JSON array of [id, minX, minY, maxX, maxY]
+#export_name("fb_search")
 pub fn fb_search(min_x : Double, min_y : Double, max_x : Double, max_y : Double) -> String {
   match index_ref.val {
     None => "[]"
@@ -95,6 +99,7 @@ pub fn fb_search(min_x : Double, min_y : Double, max_x : Double, max_y : Double)
 }
 
 /// Whether any rectangle intersects the bbox: 1 = yes, 0 = no, -1 = no index.
+#export_name("fb_collides")
 pub fn fb_collides(min_x : Double, min_y : Double, max_x : Double, max_y : Double) -> Int {
   match index_ref.val {
     None => -1
@@ -114,6 +119,7 @@ pub fn fb_collides(min_x : Double, min_y : Double, max_x : Double, max_y : Doubl
 }
 
 /// k-nearest rectangles to a point; returns JSON array of [id, minX, minY, maxX, maxY]
+#export_name("fb_neighbors")
 pub fn fb_neighbors(x : Double, y : Double, k : Int) -> String {
   match index_ref.val {
     None => "[]"
@@ -142,8 +148,4 @@ pub fn fb_neighbors(x : Double, y : Double, k : Int) -> String {
       }
     }
   }
-}
-
-fn main {
-  let _ = fb_version()
 }

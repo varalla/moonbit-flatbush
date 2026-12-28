@@ -1,0 +1,51 @@
+// Generated file, DON'T EDIT IT
+package "varalla/flatbush/src"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let parity_bounds : (Double, Double, Double, Double)
+
+pub let parity_boxes : Array[(Double, Double, Double, Double)]
+
+pub let parity_collides : Array[Bool]
+
+pub let parity_neighbor_points : Array[(Double, Double)]
+
+pub let parity_neighbors : Array[Array[Int32]]
+
+pub let parity_queries : Array[(Double, Double, Double, Double)]
+
+pub let parity_search : Array[Array[Int32]]
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror FlatbushError {
+  FlatbushError(String)
+}
+
+// Types and methods
+pub(all) struct Flatbush {
+  mut num_items : Int32
+  node_size : Int32
+  boxes : FixedArray[Double]
+  indices : FixedArray[Int32]
+  mut level_bounds : Array[Int32]
+  mut pos : Int32
+  mut min_x : Double
+  mut min_y : Double
+  mut max_x : Double
+  mut max_y : Double
+}
+pub fn Flatbush::add(Self, Double, Double, max_x? : Double?, max_y? : Double?) -> Int32
+pub fn Flatbush::collides(Self, Double, Double, Double, Double, filter? : (Int32, Double, Double, Double, Double) -> Bool) -> Bool raise FlatbushError
+pub fn Flatbush::finish(Self) -> Unit raise FlatbushError
+pub fn Flatbush::neighbors(Self, Double, Double, max_results? : Double, max_distance? : Double, filter? : (Int32) -> Bool) -> Array[Int32] raise FlatbushError
+pub fn Flatbush::new(num_items~ : Int32, node_size? : Int32) -> Self
+pub fn Flatbush::search(Self, Double, Double, Double, Double, filter? : (Int32, Double, Double, Double, Double) -> Bool) -> Array[Int32] raise FlatbushError
+
+// Type aliases
+
+// Traits

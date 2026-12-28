@@ -14,6 +14,49 @@ mooncakes.io 暂无同类实现（2026-12 实查）。
 - ✅ 可运行演示：控制台 demo（examples/demo）+ 浏览器可视化 demo（web-demo）
 - 🚧 待办：序列化格式（upstream `from`）、`trim()`、性能基准、mooncakes 发布
 
+## 安装
+
+发布到 mooncakes.io 后可用（待发版）：
+
+```
+moon add varalla/flatbush
+```
+
+当前阶段可直接以本地路径依赖引入：在 `moon.mod` 的 `deps` 中加入
+`"varalla/flatbush": { "path": "../moonbit-flatbush" }`，或克隆仓库后参考
+`examples/demo` 与 `web-demo/`（JS 绑定用法）。
+
+## 快速上手
+
+```
+import {
+  "varalla/flatbush/src" @fb,
+}
+
+fn main {
+  // 构建索引：num_items 必填；node_size 缺省 16（每节点叉数，8-16 折中性最佳）
+  let idx = @fb.Flatbush::new(num_items=3, node_size=16)
+  idx.add(0.0, 0.0, max_x=Some(1.0), max_y=Some(1.0)) // 矩形：给 max
+  idx.add(2.0, 2.0)                                   // 点：不给 max
+  idx.add(1.0, 1.0, max_x=Some(3.0), max_y=Some(3.0))
+
+  // 一次性打包建树 + bbox 相交查询（raise 风格，需要 try/catch）
+  let hits : Array[Int] = try {
+    idx.finish()
+    idx.search(0.5, 0.5, 1.5, 1.5)
+  } catch { _ => [] }
+  println("hits: \{hits}")
+
+  // 冲突判定 / KNN
+  let col : Int = try idx.collides(2.5, 2.5, 2.6, 2.6) catch { _ => 0 }
+  let near : Array[Int] = try idx.neighbors(1.0, 1.0, max_results=2.0) catch { _ => [] }
+  println("collides=\{col} near=\{near}")
+}
+```
+
+`search` / `collides` / `neighbors` 的完整参数（filter 回调、max_results、
+max_distance 等）见 `src/flatbush.mbt` 的接口注释或 `pkg.generated.mbti`。
+
 ## 演示
 
 控制台 demo（确定性合成 5000 个矩形，演示 search / collides / filter / neighbors）：

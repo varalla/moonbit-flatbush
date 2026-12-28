@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - name: moon version
+        run: moon version --all
+      - name: moon check
+        run: moon check --deny-warn
+      - name: moon build (release)
+        run: moon build --target js --release
+      - name: moon test
+        run: moon test --target js
+      - name: moon test (release)
+        run: moon test --target js --release

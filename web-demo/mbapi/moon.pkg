@@ -2,18 +2,4 @@ import {
   "varalla/flatbush/src" @fb,
 }
 
-options(
-  "is-main": true,
-  link: {
-    "js": {
-      "exports": [
-        "fb_version",
-        "fb_build",
-        "fb_bounds",
-        "fb_search",
-        "fb_collides",
-        "fb_neighbors",
-      ],
-    },
-  },
-)
+pkgtype(kind: "foreign_library")
