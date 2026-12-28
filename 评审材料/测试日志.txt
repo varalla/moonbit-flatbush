@@ -1,0 +1,174 @@
+﻿moon.exe : 2026-12-28T10:01:54.331918Z  INFO run_test:run_test_impl: moon::cli::test:403: starting moon test command up
+date=false build_only=false package_filters=0 path_filters=0
+所在位置 行:15 字符: 1137
++ ... ct -Last 2; & "$env:USERPROFILE\.moon\bin\moon.exe" test --target js  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-28T10:0... path_filters=0:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-12-28T10:01:54.332519Z  INFO run_test:run_test_impl:sync_module_dependencies: moonbuild::prepare:111: Starting dep
+endency sync for source directory: C:\Users\Admin\Desktop\前端项目\moonbit-flatbush
+2026-12-28T10:01:54.333265Z  INFO run_test:run_test_impl:sync_module_dependencies: moonbuild::prepare:119: Module depen
+dency resolution completed successfully
+2026-12-28T10:01:54.333291Z  INFO run_test:run_test_impl:discover_synced_project:discover_for_build: moonbuild_rupes_re
+cta::discover:68: Starting package discovery across all modules
+2026-12-28T10:01:54.350218Z  INFO run_test:run_test_impl:discover_synced_project:discover_for_build: moonbuild_rupes_re
+cta::discover:148: Package discovery completed packages=163 modules=2
+2026-12-28T10:01:54.350400Z  INFO run_test:run_test_impl: moon::cli::test:1016: starting rupes-recta test run run_mode=
+Test update=false build_only=false
+2026-12-28T10:01:54.353890Z  INFO run_test:run_test_impl: moon::cli::build_flags:212: Final backend configuration: Js
+2026-12-28T10:01:54.360474Z  INFO run_test:run_test_impl: moonbuild::compile::session:162: User intent calculated: [Tes
+t(PackageId(1v1)), Test(PackageId(2v1)), Test(PackageId(3v1)), Test(PackageId(4v1))]
+2026-12-28T10:01:54.360498Z  INFO run_test:run_test_impl: moonbuild::compile::session:192: Skipping prebuild configurat
+ion: no applicable scripts
+2026-12-28T10:01:54.360503Z  INFO run_test:run_test_impl: moonbuild::compile::session:196: Expanding user intents to re
+quested artifacts
+2026-12-28T10:01:54.360516Z  INFO run_test:run_test_impl: moonbuild::compile::session:199: Begin lowering to build grap
+h
+2026-12-28T10:01:54.360523Z  INFO run_test:run_test_impl:compile: moonbuild::compile:62: Building compilation plan for 
+28 requested artifacts
+2026-12-28T10:01:54.361384Z  INFO run_test:run_test_impl:compile: moonbuild::compile:79: Build plan created successfull
+y
+2026-12-28T10:01:54.366987Z  INFO run_test:run_test_impl:compile: moonbuild::compile:106: Execution plan lowering compl
+eted successfully
+2026-12-28T10:01:54.367023Z  INFO run_test:run_test_impl: moonbuild::compile::session:235: Build planning completed suc
+cessfully
+2026-12-28T10:01:54.369192Z  INFO run_test:run_test_impl:db.open:db.open_existing: n2::db:296: opening existing databas
+e path=\\?\C:\Users\Admin\Desktop\前端项目\moonbit-flatbush\_build\.moon_db path=\\?\C:\Users\Admin\Desktop\前端项目\moonbit-fl
+atbush\_build\.moon_db
+2026-12-28T10:01:54.369493Z  INFO run_test:run_test_impl:db.open:db.open_existing: n2::db:315: database loaded successf
+ully path=\\?\C:\Users\Admin\Desktop\前端项目\moonbit-flatbush\_build\.moon_db path=\\?\C:\Users\Admin\Desktop\前端项目\moonbit
+-flatbush\_build\.moon_db
+2026-12-28T10:01:54.369580Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:746: starting build ex
+ecution parallelism=16 total_pending=40 parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output
+=true parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.369688Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(2) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370648Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(28) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370683Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(5) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370727Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(6) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370774Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(9) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370800Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(12) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370828Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(13) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370889Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(16) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370921Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(19) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370950Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(20) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.370997Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(23) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371025Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(26) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371057Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(27) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371087Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(1) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371152Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(35) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371218Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(38) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371285Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(30) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371313Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(4) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371342Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(8) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371371Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(11) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371401Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(15) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371430Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(18) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371456Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(22) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371485Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(25) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371517Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(39) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371549Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(37) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371581Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(36) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371614Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(34) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371646Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(33) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371678Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(32) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371709Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(31) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.371739Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(29) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372778Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(0) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372816Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(3) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372853Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(7) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true paral
+lelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372888Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(10) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372923Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(14) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372957Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(17) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.372999Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(21) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.373033Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:785: build up to date,
+ skipping buildid=BuildId(24) parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true para
+llelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=false
+2026-12-28T10:01:54.373044Z  INFO run_test:run_test_impl:work.run:work.run_with_logger: n2::work:871: build execution c
+ompleted tasks_done=0 tasks_failed=0 success=true parallelism=16 failures_left=Some(10) adopt=false explain=false dirty
+_on_output=true parallelism=16 failures_left=Some(10) adopt=false explain=false dirty_on_output=true logger_present=fal
+se
+2026-12-28T10:01:54.376692Z  INFO run_test:run_test_impl: moon::run::runtest:905: launching test executable package=var
+alla/flatbush/src executable=\\?\C:\Users\Admin\Desktop\前端项目\moonbit-flatbush\_build\js\debug\test\src\src.blackbox_tes
+t.js
+2026-12-28T10:01:54.465664Z  INFO run_test:run_test_impl: moon::run::runtest:279: test run completed total=16 passed=16
+ failed=0 skipped=0 unsupported=0
+Total tests: 16, passed: 16, failed: 0.
