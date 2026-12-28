@@ -1,0 +1,5 @@
+import {
+  "varalla/flatbush/src" @fb,
+}
+
+pkgtype(kind: "foreign_library")

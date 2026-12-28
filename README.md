@@ -11,8 +11,11 @@ mooncakes.io 暂无同类实现（2026-12 实查）。
 
 - ✅ 核心算法移植完成（add / finish / search / collides / neighbors）
 - ✅ 与上游 JS 实现逐位对拍通过（200 随机 box + 10 组查询，mulberry32(42) 种子）
+- ✅ 序列化完成：`serialize` / `from_bytes` 产出与消费上游 v3 二进制格式
+  （`index.data` / `Flatbush.from`），**逐字节对拍一致**；`trim()` 同步就位
+- ✅ 性能基准：1M 矩形同数据集对跑，MoonBit JS 版为上游的 1.06x~1.74x（见「性能」）
 - ✅ 可运行演示：控制台 demo（examples/demo）+ 浏览器可视化 demo（web-demo）
-- 🚧 待办：序列化格式（upstream `from`）、`trim()`、性能基准、mooncakes 发布
+- 🚧 待办：mooncakes 发布
 
 ## 安装
 
@@ -56,6 +59,40 @@ fn main {
 
 `search` / `collides` / `neighbors` 的完整参数（filter 回调、max_results、
 max_distance 等）见 `src/flatbush.mbt` 的接口注释或 `pkg.generated.mbti`。
+
+### 序列化与收缩
+
+```
+// 实际数量少于预估时，finish 前收缩分配（镜像上游 trim()）
+idx.trim()
+
+// 序列化为上游 v3 二进制格式（index.data 同布局，可跨线程转移/持久化）
+let bytes : Bytes = idx.serialize()
+
+// 从二进制重建（接受上游 Flatbush.from 产出的 buffer），重建即可查询
+let idx2 = @fb.Flatbush::from_bytes(bytes, byte_offset=0)
+```
+
+`serialize` 输出与上游 `index.data` **逐字节一致**（对拍测试锁定）；
+`from_bytes` 亦接受上游产出的 buffer，重建后的索引查询结果与原索引一致。
+
+## 性能
+
+`bench/bench.mjs`：同一确定性 100 万矩形数据集（公式生成，两侧一致，
+命中数交叉校验），node v16、best of 3、JIT 预热：
+
+| bench | upstream (JS) | moonbit-flatbush (MoonBit JS) | ratio |
+|---|---|---|---|
+| index 1,000,000 rectangles | 69.1ms | 110ms | 1.59x |
+| 100 searches 10% area | 102ms | 108ms | 1.06x |
+| 1000 searches 1% area | 84.8ms | 147ms | 1.74x |
+| 10000 searches 0.1% area | 165ms | 220ms | 1.34x |
+| 10000 collides 0.1% area | 6.2ms | 8.2ms | 1.32x |
+| 10000 neighbors k=1 | 33.0ms | 41.8ms | 1.27x |
+
+MoonBit JS 后端为上游的 1.06x~1.74x，同量级；构建需
+`moon build --target js bench/benchbind --release` 后运行
+`node bench/bench.mjs`。
 
 ## 演示
 

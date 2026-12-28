@@ -176,9 +176,11 @@ pub(all) struct Flatbush {
   mut num_items : Int
   node_size : Int
   /// flat [minX, minY, maxX, maxY] per entry, all tree levels stacked
-  boxes : FixedArray[Double]
+  /// (mutable so `trim` can swap in a smaller allocation)
+  mut boxes : FixedArray[Double]
   /// per-entry child/item pointer, all tree levels stacked
-  indices : FixedArray[Int]
+  /// (mutable so `trim` can swap in a smaller allocation)
+  mut indices : FixedArray[Int]
   /// exclusive end (in coordinate slots) of each tree level
   mut level_bounds : Array[Int]
   /// write cursor in coordinate slots; equals boxes.length() after finish
@@ -198,18 +200,7 @@ pub fn Flatbush::new(num_items~ : Int, node_size~ : Int = 16) -> Flatbush {
     node_size
   }
   let node_size = int_min(int_max(ns0, 2), 65535)
-  let mut n = num_items
-  let mut num_nodes = n
-  let level_bounds : Array[Int] = []
-  level_bounds.push(n * 4)
-  while true {
-    n = if n == 0 { 1 } else { (n + node_size - 1) / node_size }
-    num_nodes = num_nodes + n
-    level_bounds.push(num_nodes * 4)
-    if n == 1 {
-      break
-    }
-  }
+  let (num_nodes, level_bounds) = compute_tree(num_items, node_size)
   {
     num_items,
     node_size,

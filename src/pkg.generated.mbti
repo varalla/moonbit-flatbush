@@ -20,6 +20,8 @@ pub let parity_queries : Array[(Double, Double, Double, Double)]
 
 pub let parity_search : Array[Array[Int32]]
 
+pub let upstream_serialized_200 : Bytes
+
 // Errors
 #derive(@debug.Debug)
 pub(all) suberror FlatbushError {
@@ -30,8 +32,8 @@ pub(all) suberror FlatbushError {
 pub(all) struct Flatbush {
   mut num_items : Int32
   node_size : Int32
-  boxes : FixedArray[Double]
-  indices : FixedArray[Int32]
+  mut boxes : FixedArray[Double]
+  mut indices : FixedArray[Int32]
   mut level_bounds : Array[Int32]
   mut pos : Int32
   mut min_x : Double
@@ -42,9 +44,12 @@ pub(all) struct Flatbush {
 pub fn Flatbush::add(Self, Double, Double, max_x? : Double?, max_y? : Double?) -> Int32
 pub fn Flatbush::collides(Self, Double, Double, Double, Double, filter? : (Int32, Double, Double, Double, Double) -> Bool) -> Bool raise FlatbushError
 pub fn Flatbush::finish(Self) -> Unit raise FlatbushError
+pub fn Flatbush::from_bytes(Bytes, byte_offset? : Int32) -> Self raise FlatbushError
 pub fn Flatbush::neighbors(Self, Double, Double, max_results? : Double, max_distance? : Double, filter? : (Int32) -> Bool) -> Array[Int32] raise FlatbushError
 pub fn Flatbush::new(num_items~ : Int32, node_size? : Int32) -> Self
 pub fn Flatbush::search(Self, Double, Double, Double, Double, filter? : (Int32, Double, Double, Double, Double) -> Bool) -> Array[Int32] raise FlatbushError
+pub fn Flatbush::serialize(Self) -> Bytes raise FlatbushError
+pub fn Flatbush::trim(Self) -> Unit
 
 // Type aliases
 

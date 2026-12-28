@@ -1,0 +1,21 @@
+// Generated file, DON'T EDIT IT
+package "varalla/flatbush/bench/benchbind"
+
+// Values
+pub fn bench_build() -> Int32
+
+pub fn bench_collides(Double, Double, Double, Double) -> Int32
+
+pub fn bench_gen(Int32) -> Int32
+
+pub fn bench_neighbors(Double, Double, Int32) -> Int32
+
+pub fn bench_search(Double, Double, Double, Double) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
