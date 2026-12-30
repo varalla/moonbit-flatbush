@@ -1,7 +1,7 @@
 moonbit-flatbush 测试日志
-生成时间：2026-12-31 03:41:27
+生成时间：2026-12-31 04:08:59
 退出码：0
-环境：moon 0.1.20261207 (454d7df 2026-12-07)
+环境：moon 0.1.20261218 (6ec65ea 2026-12-18) ~\.moon\bin\moon.exe | moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~\.moon\bin\moonc.exe | moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~\.moon\bin\moonrun.exe
 命令：moon test --target js
 
 ---
