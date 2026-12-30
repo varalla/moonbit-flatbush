@@ -1,9 +1,0 @@
-moonbit-flatbush 测试日志
-生成时间：2026-12-31 03:41:27
-退出码：0
-环境：moon 0.1.20261207 (454d7df 2026-12-07)
-命令：moon test --target js
-
----
-
-Total tests: 16, passed: 16, failed: 0.

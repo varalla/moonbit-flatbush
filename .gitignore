@@ -2,3 +2,9 @@ _build/
 .mooncakes/
 node_modules/
 .trae-html-share-packages/
+
+# 与发布包无关：Trae 工作区上下文（仅本地保存）
+.trae/
+
+# 与发布包无关：评审材料（仅本地保存）
+评审材料/
