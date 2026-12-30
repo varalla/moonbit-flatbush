@@ -15,7 +15,7 @@ mooncakes.io 暂无同类实现（2026-12-31 实查）。
   （`index.data` / `Flatbush.from`），**逐字节对拍一致**；`trim()` 同步就位
 - ✅ 性能基准：1M 矩形同数据集对跑，MoonBit JS 版为上游的 1.06x~1.74x（见「性能」）
 - ✅ 可运行演示：控制台 demo（examples/demo）+ 浏览器可视化 demo（web-demo）
-- ✅ 已发布至 mooncakes.io：`varalla/flatbush` v0.1.0
+- ✅ 已发布至 mooncakes.io：`varalla/flatbush` v0.1.1
 
 ## 安装
 

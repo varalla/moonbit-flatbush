@@ -1,6 +1,6 @@
 # API 对照表：mourner/flatbush (JS) → varalla/flatbush (MoonBit)
 
-上游 v2.1+（序列化格式 v3）与本项目 `0.1.0` 的接口对照。语义与数值行为
+上游 v2.1+（序列化格式 v3）与本项目 `0.1.1` 的接口对照。语义与数值行为
 逐一对拍（见 `对拍说明.md`）；命名跟随 MoonBit 惯例（labeled 参数、raise 风格）。
 
 | 能力 | 上游 (JavaScript) | 本项目 (MoonBit) | 备注 |

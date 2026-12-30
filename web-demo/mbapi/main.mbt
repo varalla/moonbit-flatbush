@@ -19,7 +19,7 @@ let index_ref : Ref[Option[@fb.Flatbush]] = Ref(None)
 /// Library version tag, also used as a smoke test for the JS binding.
 #export_name("fb_version")
 pub fn fb_version() -> String {
-  "varalla/flatbush 0.1.0 (MoonBit JS backend)"
+  "varalla/flatbush 0.1.1 (MoonBit JS backend)"
 }
 
 /// Read `count` rectangles from JS-provided accessors and build the index.
