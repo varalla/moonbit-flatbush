@@ -1,8 +1,8 @@
 # moonbit-flatbush
 
-🚧 开发中 —— 纯 MoonBit 移植 [mourner/flatbush](https://github.com/mourner/flatbush)：
+✅ 已发布 —— 纯 MoonBit 移植 [mourner/flatbush](https://github.com/mourner/flatbush)：
 JS 生态最快的静态打包 Hilbert R-tree 空间索引（bbox 相交查询）。
-mooncakes.io 暂无同类实现（2026-12 实查）。
+mooncakes.io 暂无同类实现（2026-12-31 实查）。
 
 姊妹项目：[moonbit-supercluster](https://github.com/varalla/moonbit-supercluster)
 （supercluster + kdbush 移植，✅ 已发布）——同一个作者（mourner）的作品系列。
@@ -15,17 +15,15 @@ mooncakes.io 暂无同类实现（2026-12 实查）。
   （`index.data` / `Flatbush.from`），**逐字节对拍一致**；`trim()` 同步就位
 - ✅ 性能基准：1M 矩形同数据集对跑，MoonBit JS 版为上游的 1.06x~1.74x（见「性能」）
 - ✅ 可运行演示：控制台 demo（examples/demo）+ 浏览器可视化 demo（web-demo）
-- 🚧 待办：mooncakes 发布
+- ✅ 已发布至 mooncakes.io：`varalla/flatbush` v0.1.0
 
 ## 安装
-
-发布到 mooncakes.io 后可用（待发版）：
 
 ```
 moon add varalla/flatbush
 ```
 
-当前阶段可直接以本地路径依赖引入：在 `moon.mod` 的 `deps` 中加入
+本地开发调试可用路径依赖：在 `moon.mod` 的 `deps` 中加入
 `"varalla/flatbush": { "path": "../moonbit-flatbush" }`，或克隆仓库后参考
 `examples/demo` 与 `web-demo/`（JS 绑定用法）。
 

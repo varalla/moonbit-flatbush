@@ -1,5 +1,5 @@
 // Browser binding for moonbit-flatbush, built into web-demo/mbapi.js by
-// `moon build --target js web-demo/mbapi` (see moon.pkg `link.js.exports`).
+// `moon build --target js web-demo/mbapi` (exports via `#export_name`).
 //
 // Data contract with app.js (set globals before calling fb_build):
 //   globalThis.__FB_MINX(i) / __FB_MINY(i) / __FB_MAXX(i) / __FB_MAXY(i)
